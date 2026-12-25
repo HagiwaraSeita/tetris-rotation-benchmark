@@ -1,0 +1,19 @@
+# 回転方式の比較
+
+回転後の形状と位置を決め、衝突があればキック候補を順に試す方式がある。候補の有無に加え、試す順序と、最初の回転位置が比較に効く。
+
+| ゲーム・方式 | 回転の実装上の特徴 | 比較したい局面 |
+| --- | --- | --- |
+| NES版 Tetris（Nintendo Rotation System） | キックなし。回転後の位置で衝突すれば回転できない。 [Nintendo Rotation System](https://harddrop.com/wiki/Nintendo_Rotation_System) | 壁際や積みブロックとの衝突 |
+| Segaのアーケード版 | J・L・Tの平らな側が下を向く状態などでNintendo方式と位置合わせが異なる。派生作品によってキックが異なる。 [Sega Rotation](https://harddrop.com/wiki/Sega_Rotation) | 同じ向きに変えても回転後の縦位置が異なる局面 |
+| Tetris The Grand Master（ARS） | Sega系を継承。基本回転の後、右1、左1を順に試すルールがあり、ミノや衝突位置による例外がある。TGM3ではI・Tに床キックが加わる。 [ARS](https://harddrop.com/wiki/ARS) | 左右両方に空きがある局面や、床に近いI・T |
+| SRS | 90°回転は基本位置と最大4件の代替位置を順に試す。IとJLSTZで別テーブルを使う。 [SRS](https://harddrop.com/wiki/SRS) | 複数候補が通る局面と、I特有のキック |
+| TETR.IO（通常設定） | 90°はSRS+を使い、標準SRSとIのキックが異なる。180°には別の候補表がある。 [公式FAQ](https://tetrio.github.io/faq/mechanics.html) · [候補表の解説](https://harddrop.com/wiki/Rotation_System_in_TETR.IO) | Iを左右反転した局面、180°でのみ入れる局面 |
+
+## tetris-ai-advisor
+
+[フロントエンドの回転処理](https://github.com/HagiwaraSeita/tetris-ai-advisor/blob/df8646ee34c8631495f8e24d8cf88a6b82aa19c6/tetris-app/frontend/src/game/gameController.ts#L65)は、IとJLSTZで別のキック表を使い、最初に衝突しない候補を採用する。180°は独自の9候補を使う。配置探索の回転操作には90°のみが登録されている。
+
+[形状・キック表](https://github.com/HagiwaraSeita/tetris-ai-advisor/blob/df8646ee34c8631495f8e24d8cf88a6b82aa19c6/tetris-app/frontend/src/game/pieces.ts)では、Tの状態0から状態1への変化は画面上で反時計回りに見える。ところが `rotateClockwise` は状態を +1 する。標準SRSへの適合性は、関数名で判断せず、障害物のないCW・CCWケースと各向きのキックケースで確認する。比較時は標準SRSと現行advisorを別の実装として扱う。
+
+外部ゲームについては公開仕様・資料の調査段階。作品・バージョン・設定を固定した実機比較と、候補表の再現性検証は未実施。

@@ -22,7 +22,23 @@
 正解は標準SRSの回転中心から計算し、実行側は形状行列の回転と盤面との衝突判定で結果を求める。
 全ケースで最初の候補 `[0,0]` が成立するため、キック表や180°はこのデータセットの対象外。
 
-- [入力と正解](data/dataset1.jsonl)
-- [SRSの実行結果](results/dataset1-srs.jsonl)
+- [入力と正解](datasets/01-unobstructed/cases.jsonl)
+- [方式別の結果](results/01-unobstructed/)
 
-再生成と評価はリポジトリ直下で `python3 dataset1.py` を実行する。
+`python3 dataset1.py` でケースを再生成する。`python3 -m rotation_benchmark` で全方式を評価する。
+方式を絞るには `python3 -m rotation_benchmark 01-unobstructed --rule srs` を使う。
+
+## 方式とデータの追加
+
+- `rotation_benchmark/geometry.py` に共通のミノ形状と座標処理を置く。
+- `rotation_benchmark/rules/` に配置候補を選ぶ方式を置く。標準SRSは90°回転用のI・JLSTZ別キック表を持つ。
+- `datasets/<名前>/cases.jsonl` に入力と採点基準を置き、`results/<名前>/<方式>.jsonl` に結果を出す。回転しない結果は `cells: null`。未掲載の結果に一律で点を付ける場合は `unlisted_score` を指定する。省略時は未採点になる。
+
+| 方式 | 動作 | データセット1の平均 |
+| --- | --- | ---: |
+| `srs` | 標準SRSの90°回転 | 1.000 |
+| `no-kick` | SRSの回転中心を使用し、位置補正なし | 1.000 |
+| `horizontal-kick` | 同じ回転中心を使用し、衝突時は右1、左1の順に試す | 1.000 |
+| `top-left` | 回転前後の占有セルの外接矩形の左上を固定する | 0.321 |
+
+SRS以外の3方式は比較用の汎用ルール。NES版、Sega版、ARSなどの固有挙動の再現は今後の対象。

@@ -1,21 +1,10 @@
 """Generate and evaluate unobstructed quarter turns on an empty board."""
 
-import json
-from pathlib import Path
+from rotation_benchmark.geometry import DIRECTIONS, SPAWN
+from rotation_benchmark.io import write_jsonl
 
-ROOT = Path(__file__).resolve().parent
 SIZE = 8
 ANCHOR = (2, 2)
-SPAWN = {
-    "I": ("....", "IIII", "....", "...."),
-    "J": ("J..", "JJJ", "..."),
-    "L": ("..L", "LLL", "..."),
-    "O": ("OO", "OO"),
-    "S": (".SS", "SS.", "..."),
-    "T": (".T.", "TTT", "..."),
-    "Z": ("ZZ.", ".ZZ", "..."),
-}
-DIRECTIONS = {"CW": 1, "CCW": -1}
 
 
 def occupied(grid):
@@ -25,28 +14,6 @@ def occupied(grid):
         for x, cell in enumerate(row)
         if cell != "."
     )
-
-
-def states(grid):
-    layouts = [grid]
-    for _ in range(3):
-        layouts.append(tuple("".join(column) for column in zip(*layouts[-1][::-1])))
-    return layouts
-
-
-def srs_basic_turn(case):
-    """Try the zero-offset SRS candidate. Blocked turns are outside dataset 1."""
-    grid = SPAWN[case["piece"]]
-    orientation = (case["orientation"] + DIRECTIONS[case["direction"]]) % 4
-    candidate = occupied(states(grid)[orientation])
-    board = case["board"]
-    if any(
-        not (0 <= y < len(board) and 0 <= x < len(board[y]))
-        or board[y][x] != "."
-        for x, y in candidate
-    ):
-        raise ValueError(f"{case['id']}: would require an SRS kick")
-    return candidate
 
 
 def expected_turn(cells, size, direction):
@@ -74,37 +41,11 @@ def cases():
                     "orientation": orientation,
                     "cells": cells,
                     "direction": direction,
+                    "unlisted_score": 0,
                     "expected": [{"cells": expected_turn(cells, len(grid), direction), "score": 1}],
                 }
             cells = expected_turn(cells, len(grid), "CW")
 
 
-def write_jsonl(relative_path, rows):
-    path = ROOT / relative_path
-    with path.open("w", encoding="utf-8") as output:
-        for row in rows:
-            output.write(json.dumps(row, separators=(",", ":")) + "\n")
-
-
-def main():
-    dataset = list(cases())
-    results = []
-    for case in dataset:
-        actual = srs_basic_turn(case)
-        expected = case["expected"][0]
-        results.append({
-            "id": case["id"],
-            "cells": actual,
-            "kick": [0, 0],
-            "score": expected["score"] if actual == expected["cells"] else 0,
-        })
-    passed = sum(row["score"] for row in results)
-    write_jsonl("data/dataset1.jsonl", dataset)
-    write_jsonl("results/dataset1-srs.jsonl", results)
-    print(f"SRS: {passed}/{len(dataset)}")
-    if passed != len(dataset):
-        raise SystemExit(1)
-
-
 if __name__ == "__main__":
-    main()
+    write_jsonl("datasets/01-unobstructed/cases.jsonl", cases())

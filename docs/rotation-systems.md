@@ -17,3 +17,11 @@
 [形状・キック表](https://github.com/HagiwaraSeita/tetris-ai-advisor/blob/df8646ee34c8631495f8e24d8cf88a6b82aa19c6/tetris-app/frontend/src/game/pieces.ts)では、Tの状態0から状態1への変化は画面上で反時計回りに見える。ところが `rotateClockwise` は状態を +1 する。標準SRSへの適合性は、関数名で判断せず、障害物のないCW・CCWケースと各向きのキックケースで確認する。比較時は標準SRSと現行advisorを別の実装として扱う。
 
 外部ゲームについては公開仕様・資料の調査段階。作品・バージョン・設定を固定した実機比較と、候補表の再現性検証は未実施。
+
+## 実装した範囲
+
+- **NES版**は[逆アセンブルの向きテーブル](https://github.com/CelestialAmber/TetrisNESDisasm/blob/master/main.asm#L1695-L1717)を参照した。I・S・Zは縦横2状態で、J・L・Tは4状態。Oの占有セルは変わらない。
+- **Sega 1988**は[Sega Rotation](https://tetris.wiki/Sega_Rotation)の基準配置と[アーケード版の入力仕様](https://tetris.wiki/Tetris_(Sega))を参照した。時計回り相当の複数入力は評価に含めない。
+- **初代TGM**はSega系の基準配置を共有する。基本回転が衝突すると、右1、左1を順に試す。Iはキックせず、J・L・Tの横向きからの回転では最初の衝突が中央列ならキックを行わない。 [ARSの回転と例外](https://www.tetris.wiki/TGM_Rotation)
+
+上記は操作中のミノに対する単発入力のモデル。出現時回転や各作品の盤面上端の内部処理は共通ベンチマークの境界条件に置き換えている。実機との照合は未実施。

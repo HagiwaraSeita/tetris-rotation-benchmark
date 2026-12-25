@@ -1,6 +1,7 @@
 from rotation_benchmark.geometry import DIRECTIONS, SPAWN, states
 from rotation_benchmark.rules.classic import classic_layout
 from rotation_benchmark.rules.srs import srs_offsets
+from rotation_benchmark.rules.trs import trs_offsets
 
 
 def shape_cells(grid):
@@ -11,7 +12,7 @@ def top_left(cells):
     return min(x for x, _ in cells), min(y for _, y in cells)
 
 
-RULES = ("srs", "nes", "sega-1988", "tgm1-ars")
+RULES = ("srs", "nes", "sega-1988", "tgm1-ars", "techmino-trs")
 
 
 def supports_direction(rule, direction):
@@ -31,7 +32,7 @@ def rotate(case, rule):
     layouts = states(SPAWN[piece])
     current = shape_cells(layouts[start])
     target = shape_cells(layouts[end])
-    if rule != "srs":
+    if rule in ("nes", "sega-1988", "tgm1-ars"):
         current = shape_cells(classic_layout(rule, piece, start, layouts[start]))
         target = shape_cells(classic_layout(rule, piece, end, layouts[end]))
     actual_x, actual_y = top_left(case["cells"])
@@ -43,6 +44,8 @@ def rotate(case, rule):
     offsets = [(0, 0)]
     if rule == "srs":
         offsets = srs_offsets(piece, start, end)
+    elif rule == "techmino-trs":
+        offsets = trs_offsets(piece, start, end, case.get("trs_fresh_time", 1) > 0)
     elif rule == "tgm1-ars" and piece not in "IO":
         # The first colliding mino in row-major order determines whether a
         # horizontal-to-vertical J/L/T kick may be attempted.

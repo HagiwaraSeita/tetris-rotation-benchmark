@@ -25,3 +25,9 @@
 - **初代TGM**はSega系の基準配置を共有する。基本回転が衝突すると、右1、左1を順に試す。Iはキックせず、J・L・Tの横向きからの回転では最初の衝突が中央列ならキックを行わない。 [ARSの回転と例外](https://www.tetris.wiki/TGM_Rotation)
 
 上記は操作中のミノに対する単発入力のモデル。出現時回転や各作品の盤面上端の内部処理は共通ベンチマークの境界条件に置き換えている。実機との照合は未実施。
+
+## Techmino Rotation System
+
+`techmino-trs` は Techmino 0.17.21 の[キック表](https://github.com/26F-Studio/Techmino/blob/78ac05efba6f53b0be4630ab36d150f109e9b4c1/parts/RSlist.lua#L91)を参照する。SとLは、それぞれZとJの候補を鏡映する。Oは入力履歴のない単発回転として占有セルを維持する。180°と複数入力によるOスピンは対象外。
+
+[Techminoの回転処理](https://github.com/26F-Studio/Techmino/blob/78ac05efba6f53b0be4630ab36d150f109e9b4c1/parts/player/player.lua)に合わせ、残りのロック猶予更新回数 `trs_fresh_time` が0のとき上方向のキックを除く。この項目を省略したケースは、更新猶予が残っている状態として評価する。

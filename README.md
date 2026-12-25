@@ -48,3 +48,21 @@ Segaの時計回り単入力28件は `unsupported` として記録し、平均�
 点数はSRSで作った正解との配置の一致率。作品の遊びやすさは人手の採点ケースで評価する。
 
 動作テストは `python3 -m unittest discover -s tests` で実行する。
+
+## データセット2（側壁）
+
+8×8の空盤面で操作中のミノを左右それぞれの壁に寄せ、標準SRSの補正なしの90°回転がその側壁を越える局面を採用する。左14件、右14件。Iが8件、J・L・S・T・Zが各4件で、Oは該当なし。上下に空行を追加してもSRSの結果が変わらないことを生成時に確認する。全件でSRSのキックは水平方向のみ。
+
+正解は標準SRSが最初に採用する配置（1点）。ほかの結果は0点。平均はSRSとの一致率を示す。
+
+| 方式 | SRSとの一致 |
+| --- | ---: |
+| SRS | 28/28 |
+| NES | 2/28 |
+| Sega 1988 | 1/14（時計回り14件は非対応） |
+| 初代TGMのARS | 10/28 |
+| Techmino TRS | 28/28 |
+
+[ケース](datasets/02-side-walls/cases.jsonl) · [方式別結果](results/02-side-walls/)
+
+`python3 dataset2.py` で再生成し、`python3 -m rotation_benchmark 02-side-walls` で評価する。

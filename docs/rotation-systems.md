@@ -31,3 +31,14 @@
 `techmino-trs` は Techmino 0.17.21 の[キック表](https://github.com/26F-Studio/Techmino/blob/78ac05efba6f53b0be4630ab36d150f109e9b4c1/parts/RSlist.lua#L91)を参照する。SとLは、それぞれZとJの候補を鏡映する。Oは入力履歴のない単発回転として占有セルを維持する。180°と複数入力によるOスピンは対象外。
 
 [Techminoの回転処理](https://github.com/26F-Studio/Techmino/blob/78ac05efba6f53b0be4630ab36d150f109e9b4c1/parts/player/player.lua)に合わせ、残りのロック猶予更新回数 `trs_fresh_time` が0のとき上方向のキックを除く。この項目を省略したケースは、更新猶予が残っている状態として評価する。
+
+## 追加した単発90°回転方式
+
+- **SRS+**（`srs-plus`）は[TETR.IOの公式更新履歴](https://tetr.io/about/patchnotes/)と[公開されているIミノの候補表](https://harddrop.com/wiki/SRS#SRS.2B)に基づく。JLSTZとOは標準SRSを共有する。Techminoの同名方式は候補順が一部異なるため区別する。
+- **ARS_Z、ASC、C2、C2_sym、DRS_weak** はTRSと同じTechmino 0.17.21の[固定コミットの回転定義](https://github.com/26F-Studio/Techmino/blob/78ac05efba6f53b0be4630ab36d150f109e9b4c1/parts/RSlist.lua)に基づく。最新mainとはARS_ZやASCの候補表が異なる。再現性のためバージョンを固定。
+  - ARS_Z: Z/S/J/L/Tは中心を変更し、I以外は右・左の壁キック、Iは上方向1・2セルのみ。
+  - ASC: その場を含む21候補。I・Oの中心は独自。90°単発でもOの位置が変わる場合がある（評価はD1のみ）。
+  - C2/C2_sym: 8候補。C2は左優先、C2_symは回転方向で左右優先度を切り替える。上方向のキックなし。
+  - DRS_weak: C2_sym型の6候補に、独自回転中心を組み合わせる。
+- Techminoの各方式は上方向キックを行うための更新猶予の有無を既存の `trs_fresh_time` で指定できる。回転中心による基本位置の移動とキックは別扱い。出力の `kick` は各方式の基本位置に対する追加移動であり、方式間の絶対位置差ではない。
+- BiRSは移動入力依存のため対象外。180°、複数操作、落下・固定処理、実機との照合も対象外。

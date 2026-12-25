@@ -129,30 +129,45 @@ class AnswerStore:
         self.original = read_cases(self.source)
         self.rows = read_cases(self.output) if self.output.exists() else copy.deepcopy(self.original)
         if self.output.exists():
-            self._migrate_removed_o_cases()
+            self._migrate_compatible_draft()
         self._validate_edited_copy()
         self.index = {case["id"]: i for i, case in enumerate(self.original)}
         self.lock = threading.Lock()
 
-    def _migrate_removed_o_cases(self):
-        """Retain an older draft when only O-mino cases were removed from its source.
+    def _migrate_compatible_draft(self):
+        """Preserve manual answers when the benchmark drops O or adds boundary labels.
 
-        The original draft is backed up before any write. All other incompatible
-        data changes are rejected by the normal validation step.
+        Migrate only identical remaining inputs. A complete old draft is backed
+        up before writing; unknown changes and scored conflicts are rejected.
         """
         source_ids = {row["id"] for row in self.original}
         extras = [row for row in self.rows if row["id"] not in source_ids]
-        if not extras or any(row.get("piece") != "O" for row in extras):
+        if any(row.get("piece") != "O" for row in extras):
             return
-        retained = [row for row in self.rows if row["id"] in source_ids]
+        retained = copy.deepcopy([row for row in self.rows if row["id"] in source_ids])
         if len(retained) != len(self.original):
             return
+        changed = bool(extras)
         for source, edited in zip(self.original, retained):
             if immutable_case(source) != immutable_case(edited):
                 return
             expected = source.get("expected", [])
-            if edited.get("expected", [])[:len(expected)] != expected:
+            old_labels = edited.get("expected", [])
+            if old_labels[:len(expected)] == expected:
+                continue
+            if not expected or any(label.get("source") != "minimum-boundary-shift" for label in expected):
                 return
+            combined = copy.deepcopy(expected)
+            for label in old_labels:
+                duplicate = next((prior for prior in combined if canonical_cells(prior["cells"]) == canonical_cells(label["cells"])), None)
+                if duplicate is None:
+                    combined.append(label)
+                elif label.get("score") is not None and label.get("score") != duplicate.get("score"):
+                    return
+            edited["expected"] = combined
+            changed = True
+        if not changed:
+            return
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         backup = self.output.with_name(f"{self.output.name}.bak.{stamp}")
         shutil.copy2(self.output, backup)

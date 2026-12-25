@@ -1,8 +1,8 @@
-"""Generate unlabeled quarter-turn cases touching the floor."""
+"""Generate floor-contact quarter turns with minimum boundary-shift labels."""
 
 import argparse
 
-from dataset2 import has_annotations
+from dataset2 import boundary_label, has_noncanonical_annotations
 from rotation_benchmark.geometry import DIRECTIONS, SPAWN, states
 from rotation_benchmark.io import ROOT, write_jsonl
 
@@ -49,7 +49,10 @@ def cases():
                         "direction": direction,
                         "position": position,
                         "terrain": "floor",
-                        "expected": [],
+                        "expected": [
+                            boundary_label(cells, len(grid), anchor_x, anchor_y,
+                                           direction, WIDTH, HEIGHT)
+                        ],
                     }
                     if position != "center":
                         case["wall"] = position
@@ -63,7 +66,7 @@ def main():
         help="overwrite manually annotated cases",
     )
     args = parser.parse_args()
-    if has_annotations(ROOT / DATASET_PATH) and not args.force:
+    if has_noncanonical_annotations(ROOT / DATASET_PATH, cases()) and not args.force:
         parser.error("existing cases contain annotations; use --force to overwrite them")
     write_jsonl(DATASET_PATH, cases())
 

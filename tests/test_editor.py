@@ -96,6 +96,20 @@ class AnswerStoreTests(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assertEqual(backups[0].read_bytes(), previous)
 
+    def test_migrates_generated_boundary_label_and_preserves_manual_alternative(self):
+        self.store.answer("wall-T", None)
+        original = self.store.output.read_bytes()
+        auto = {"cells": ANSWER, "score": None, "source": "minimum-boundary-shift"}
+        cases = read_cases(self.source)
+        cases[0]["expected"] = [auto]
+        self.source.write_text("\n".join(json.dumps(row) for row in cases) + "\n", encoding="utf-8")
+        resumed = AnswerStore(self.path)
+        self.assertEqual(resumed.state()["cases"][0]["expected"], [auto, {"cells": None, "score": None}])
+        self.assertEqual(resumed.state()["base_counts"], [1, 1])
+        backup, = self.path.glob("cases.edited.jsonl.bak.*")
+        self.assertEqual(backup.read_bytes(), original)
+        self.assertEqual(AnswerStore(self.path).state()["cases"], resumed.state()["cases"])
+
     def test_rejects_stale_edited_source(self):
         self.store.answer("wall-T", ANSWER)
         self.source.write_text(self.original_text.decode().replace('"wall": "left"', '"wall": "right"'), encoding="utf-8")

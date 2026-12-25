@@ -28,6 +28,52 @@
 `python3 dataset1.py` でケースを再生成する。`python3 -m rotation_benchmark` で全方式を評価する。
 方式を絞るには `python3 -m rotation_benchmark 01-unobstructed --rule srs` を使う。
 
+## データセット2：左右の壁際
+
+横8×縦12の空盤面で、ミノの占有セルが左壁または右壁に接している状態から90°回転する。全7種・4初期向き・CW/CCW・左右2壁の112ケース。床・天井の影響を避けるため縦方向に余裕を持たせている。
+
+- [入力ケース](datasets/02-walls/cases.jsonl)（`wall` が `left` または `right`）
+- [方式別の回転結果](results/02-walls/)
+
+正解配置を人が決めるため、初期状態は `expected: []`。得点は未設定で、既存方式の計算結果も `score: null` とする。方式ごとの回転後セル・キック・回転不成立・非対応は確認できるが、現段階では方式の優劣を採点しない。
+
+```sh
+python3 dataset2.py
+python3 -m rotation_benchmark 02-walls
+```
+
+`dataset2.py` は人手で付けた正解がある場合には再生成を拒否する。ラベルを意図的に全消去する場合に限り `--force` を指定する。
+
+## 正解配置エディタ
+
+Pythonの標準ライブラリだけで起動できるローカルWebアプリ。ブラウザで回転前の盤面と正解候補を並べて表示する。外部サービスやnpmインストールは不要。
+
+```sh
+python3 -m rotation_benchmark.editor 02-walls
+```
+
+ブラウザが自動で開く（開かない場合はターミナルに表示されるURLを開く）。`Ctrl+C` で終了する。他のデータセットも引数で指定できる。
+
+| キー | 操作 |
+| --- | --- |
+| `W A S D` | 上・左・下・右に1セル移動 |
+| `J` / `L` / `I` | 時計回り / 反時計回り / 180°回転 |
+| `Enter` | 正解を追加・確定して次のケースへ |
+| `Shift+Enter` | 正解を追加して同じケースに留まる |
+| `N` | 回転なし（`cells: null`）を選択 |
+| `U` / `R` | 操作の取り消し / 初期位置へ戻す |
+| `P` / `F` | 前のケース / 次のケースへ移動（スキップ） |
+| `Delete` | 編集で追加した最後の正解を削除 |
+
+壁や固定ブロックに重なる配置、指定と異なる向きは保存できない。確定すると元の `cases.jsonl` を変更せず、同じフォルダの `cases.edited.jsonl` に自動保存される。再開時は編集結果を読み込む。複数の正解を記録でき、得点は `null` のまま保存する。
+
+編集結果をベンチマークの入力として確定する場合は、アプリを終了して以下を実行する。元ファイルは日付付きバックアップに残る。
+
+```sh
+python3 -m rotation_benchmark.editor 02-walls --apply
+python3 -m rotation_benchmark 02-walls
+```
+
 ## 方式とデータの追加
 
 - `rotation_benchmark/geometry.py` に共通のミノ形状と座標処理を置く。

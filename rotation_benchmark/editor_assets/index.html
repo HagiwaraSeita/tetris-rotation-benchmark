@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotation Lab — 正解配置エディタ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="kicker"><span class="brand-mark" aria-hidden="true"></span> ROTATION LAB</p>
+        <h1>正解配置エディタ</h1>
+        <p class="subtitle">手で考えた回転結果を、キーボードで記録する。</p>
+      </div>
+      <div class="save-status" id="save-status" role="status">読み込み中…</div>
+    </header>
+    <noscript>このエディタには JavaScript が必要です。</noscript>
+    <div id="fatal" class="fatal" hidden role="alert"></div>
+    <section id="workspace" hidden>
+      <div class="context-bar">
+        <div class="context-title">
+          <p class="eyebrow">DATASET</p>
+          <div id="dataset" class="dataset-name">—</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-caption"><span id="case-progress">—</span><strong id="completion">—</strong></div>
+          <progress id="progress-bar" value="0" max="1" aria-label="正解入力の進捗"></progress>
+        </div>
+      </div>
+      <div class="casebar">
+        <div><p class="eyebrow">CURRENT CASE</p><h2 id="case-id">—</h2></div>
+        <div class="case-tags"><span id="piece-badge" class="tag piece-tag"></span><span id="orientation-badge" class="tag"></span><span id="direction-badge" class="tag"></span></div>
+        <div class="nav-buttons">
+          <button id="previous" type="button" aria-label="前のケース">← 前へ <kbd>P</kbd></button>
+          <button id="next" type="button" aria-label="次のケース">次へ → <kbd>F</kbd></button>
+        </div>
+      </div>
+      <div class="boards">
+        <article class="board-card source-card">
+          <div class="board-heading"><span class="step">01</span><div><h3>回転前</h3><p>変更されない入力盤面</p></div></div>
+          <div class="board-view" id="original-board"></div>
+          <div class="board-footer"><span class="legend"><i class="mino-swatch"></i> 操作中のミノ</span><span class="legend"><i class="block-swatch"></i> 固定ブロック</span></div>
+        </article>
+        <div class="transition" aria-hidden="true"><span id="transition-icon">↻</span><small id="transition-name">CW</small></div>
+        <article class="board-card answer-card">
+          <div class="board-heading"><span class="step active-step">02</span><div><h3>正解配置</h3><p id="answer-instructions">自由に移動して回転後の形を選ぶ</p></div><span id="validity" class="validity" role="status">—</span></div>
+          <div class="board-view" id="answer-board"></div>
+          <div class="board-footer"><span id="answer-orientation">—</span><span id="answer-coordinate">—</span></div>
+        </article>
+      </div>
+      <div class="message" id="message" aria-live="polite">—</div>
+      <div class="bottom-panel">
+        <article class="controls-card">
+          <h3>キーボード操作 <small>マウス不要</small></h3>
+          <div class="control-grid">
+            <div class="control"><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>上下左右に移動</span></div>
+            <div class="control"><span class="key-group"><kbd>J</kbd><kbd>L</kbd><kbd>I</kbd></span><span>右 / 左 / 180°回転</span></div>
+            <div class="control"><span class="key-group"><kbd>Enter</kbd></span><span>確定して次へ</span></div>
+            <div class="control"><span class="key-group"><kbd>Shift</kbd>+<kbd>Enter</kbd></span><span>確定・このケースに留まる</span></div>
+            <div class="control"><span class="key-group"><kbd>N</kbd></span><span>回転しない</span></div>
+            <div class="control"><span class="key-group"><kbd>U</kbd><kbd>R</kbd></span><span>操作を戻す / 初期位置へ</span></div>
+            <div class="control"><span class="key-group"><kbd>P</kbd><kbd>F</kbd></span><span>前 / 次（スキップ）</span></div>
+            <div class="control"><span class="key-group"><kbd>Del</kbd></span><span>追加した最後の正解を削除</span></div>
+          </div>
+        </article>
+        <article class="labels-card">
+          <div class="labels-heading"><h3>このケースの正解</h3><strong id="label-count" class="count-badge">0</strong></div>
+          <div id="labels" class="labels" aria-live="polite"></div>
+          <div class="actions">
+            <button type="button" id="no-rotation" class="secondary">回転しない <kbd>N</kbd></button>
+            <button type="button" id="save" class="primary">確定・次へ <kbd>Enter</kbd></button>
+          </div>
+          <a class="download" id="download" href="/api/export" download>↓ 編集結果を JSONL で取得</a>
+        </article>
+      </div>
+      <footer class="footnote"><span>得点は未入力のまま保存されます。</span><span>元の cases.jsonl は変更せず、cases.edited.jsonl に自動保存。</span></footer>
+    </section>
+  </main>
+</body>
+</html>

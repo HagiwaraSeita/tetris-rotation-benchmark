@@ -15,6 +15,7 @@ def main():
     cases = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     for rule in args.rule or RULES:
         rows = []
+        matched = labeled = 0
         for case in cases:
             if not supports_direction(rule, case["direction"]):
                 rows.append({"id": case["id"], "status": "unsupported",
@@ -22,17 +23,19 @@ def main():
                 continue
             cells, kick = rotate(case, rule)
             actual = [list(cell) for cell in cells] if cells is not None else None
-            score = next(
-                (label["score"] for label in case["expected"] if
-                 (sorted(label["cells"]) if label["cells"] is not None else None) == actual),
-                case.get("unlisted_score"),
-            )
+            matching = [label for label in case["expected"]
+                        if (sorted(label["cells"]) if label["cells"] is not None else None) == actual]
+            if case["expected"]:
+                labeled += 1
+                matched += bool(matching)
+            score = matching[0]["score"] if matching else case.get("unlisted_score")
             rows.append({"id": case["id"], "cells": actual, "kick": kick, "score": score})
         write_jsonl(f"results/{args.dataset}/{rule}.jsonl", rows)
         scored = [row["score"] for row in rows if row["score"] is not None]
         mean = f"{sum(scored) / len(scored):.3f}" if scored else "n/a"
         unsupported = sum(row.get("status") == "unsupported" for row in rows)
-        print(f"{rule}: mean {mean}, scored {len(scored)}/{len(rows)}, unsupported {unsupported}")
+        match = f"{matched}/{labeled} ({100 * matched / labeled:.1f}%)" if labeled else "n/a"
+        print(f"{rule}: mean {mean}, scored {len(scored)}/{len(rows)}, unsupported {unsupported}, match {match}")
 
 
 if __name__ == "__main__":

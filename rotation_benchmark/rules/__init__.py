@@ -2,6 +2,7 @@ from rotation_benchmark.geometry import DIRECTIONS, SPAWN, states
 from rotation_benchmark.rules.classic import classic_layout
 from rotation_benchmark.rules.srs import srs_offsets
 from rotation_benchmark.rules.trs import trs_offsets
+from rotation_benchmark.rules.extra import EXTRA_RULES, srs_plus_offsets, techmino_candidates
 
 
 def shape_cells(grid):
@@ -12,7 +13,7 @@ def top_left(cells):
     return min(x for x, _ in cells), min(y for _, y in cells)
 
 
-RULES = ("srs", "nes", "sega-1988", "tgm1-ars", "techmino-trs")
+RULES = ("srs", "nes", "sega-1988", "tgm1-ars", "techmino-trs", *EXTRA_RULES)
 
 
 def supports_direction(rule, direction):
@@ -44,6 +45,12 @@ def rotate(case, rule):
     offsets = [(0, 0)]
     if rule == "srs":
         offsets = srs_offsets(piece, start, end)
+    elif rule == "srs-plus":
+        offsets = srs_plus_offsets(piece, start, end)
+    elif rule in EXTRA_RULES:
+        shift, offsets = techmino_candidates(rule, piece, start, end, case.get("trs_fresh_time", 1) > 0)
+        anchor_x += shift[0]
+        anchor_y += shift[1]
     elif rule == "techmino-trs":
         offsets = trs_offsets(piece, start, end, case.get("trs_fresh_time", 1) > 0)
     elif rule == "tgm1-ars" and piece not in "IO":

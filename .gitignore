@@ -1,1 +1,7 @@
 __pycache__/
+# Local answer-editor drafts and backup copies
+**/cases.edited.jsonl
+**/cases.edited.jsonl.bak.*
+**/cases.jsonl.bak.*
+**/.cases.edited.jsonl.*.tmp
+**/.cases.jsonl.*.tmp

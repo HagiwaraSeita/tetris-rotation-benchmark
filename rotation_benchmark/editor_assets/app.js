@@ -45,7 +45,7 @@ function svgElement(tag, attrs) {
 function svgCell(svg, x, y, fill, extra = {}) {
   svg.append(svgElement("rect", {
     x: x + 0.065, y: y + 0.065, width: .87, height: .87, rx: .07, fill,
-    stroke: "#657487", "stroke-width": .045, ...extra,
+    stroke: "#555b64", "stroke-width": .045, ...extra,
   }));
 }
 function drawBoard(container, cells, mode) {
@@ -59,26 +59,26 @@ function drawBoard(container, cells, mode) {
   title.textContent = `${item.piece}: ${cells.map(cell => `(${cell.join(",")})`).join(" ")}`;
   svg.append(title);
   // Outside-board margin makes temporary invalid placements visible.
-  svg.append(svgElement("rect", {x: -MARGIN, y: -MARGIN, width: width + MARGIN*2, height: height + MARGIN*2, rx: .15, fill: "#f1f3f5"}));
-  svg.append(svgElement("rect", {x: 0, y: 0, width, height, fill: "#ffffff"}));
+  svg.append(svgElement("rect", {x: -MARGIN, y: -MARGIN, width: width + MARGIN*2, height: height + MARGIN*2, rx: .15, fill: "#252629"}));
+  svg.append(svgElement("rect", {x: 0, y: 0, width, height, fill: "#191a1d"}));
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      svg.append(svgElement("rect", {x, y, width: 1, height: 1, fill: "none", stroke: "#e0e5ea", "stroke-width": .025}));
-      if (board[y][x] !== ".") svgCell(svg, x, y, "#b7c0ca", {stroke: "#9eaab7", "stroke-width": .04});
+      svg.append(svgElement("rect", {x, y, width: 1, height: 1, fill: "none", stroke: "#3a3c41", "stroke-width": .025}));
+      if (board[y][x] !== ".") svgCell(svg, x, y, "#858991", {stroke: "#777c85", "stroke-width": .04});
     }
   }
-  svg.append(svgElement("rect", {x: 0, y: 0, width, height, fill: "none", stroke: "#a5b0bc", "stroke-width": .12}));
+  svg.append(svgElement("rect", {x: 0, y: 0, width, height, fill: "none", stroke: "#73777f", "stroke-width": .12}));
   if (mode === "target" && !candidate.noRotation) {
-    for (const [x, y] of item.cells) svgCell(svg, x, y, "none", {stroke: "#a1abb9", "stroke-width": .045, "stroke-dasharray": ".16 .10", opacity: .7});
+    for (const [x, y] of item.cells) svgCell(svg, x, y, "none", {stroke: "#777c85", "stroke-width": .045, "stroke-dasharray": ".16 .10", opacity: .7});
   }
   for (const [x, y] of cells) {
     const collision = mode === "target" && !candidate.noRotation && blocked([x, y]);
     const color = collision ? "#d76b76" : COLORS[item.piece] || "#5198a2";
-    svgCell(svg, x, y, color, {stroke: collision ? "#b74453" : "#5b6a7c", "stroke-width": collision ? .08 : .035, opacity: candidate.noRotation && mode === "target" ? .64 : 1});
-    svg.append(svgElement("path", {d: `M${x+.17} ${y+.29} V${y+.17} H${x+.81}`, fill: "none", stroke: "#ffffff", opacity: .20, "stroke-width": .045, "stroke-linecap": "round"}));
+    svgCell(svg, x, y, color, {stroke: collision ? "#f0a0a4" : "#b2bac5", "stroke-width": collision ? .08 : .035, opacity: candidate.noRotation && mode === "target" ? .64 : 1});
+    svg.append(svgElement("path", {d: `M${x+.17} ${y+.29} V${y+.17} H${x+.81}`, fill: "none", stroke: "#f4f4f5", opacity: .20, "stroke-width": .045, "stroke-linecap": "round"}));
   }
   for (const [x, y, label] of [[-.34, -.2, "0"], [width-.5, -.25, String(width-1)], [-.4, height-.3, String(height-1)]]) {
-    const marker = svgElement("text", {x, y, "font-size": .25, fill: "#718094", "text-anchor": "middle", "font-family": "monospace"});
+    const marker = svgElement("text", {x, y, "font-size": .25, fill: "#a0a4ad", "text-anchor": "middle", "font-family": "monospace"});
     marker.textContent = label;
     svg.append(marker);
   }

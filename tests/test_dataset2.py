@@ -12,13 +12,13 @@ from rotation_benchmark.rules import RULES, blocked, rotate, supports_direction
 class WallDatasetTests(unittest.TestCase):
     def test_exhaustive_wall_inputs_are_legal_and_unlabeled(self):
         rows = list(cases())
-        expected = set(product(SIDES, SPAWN, range(4), DIRECTIONS))
+        expected = set(product(SIDES, set(SPAWN) - {"O"}, range(4), DIRECTIONS))
         combinations = {
             (case["wall"], case["piece"], case["orientation"], case["direction"])
             for case in rows
         }
         self.assertEqual(combinations, expected)
-        self.assertEqual(len(rows), 112)
+        self.assertEqual(len(rows), 96)
         self.assertEqual(len({case["id"] for case in rows}), len(rows))
 
         for case in rows:

@@ -80,6 +80,22 @@ class AnswerStoreTests(unittest.TestCase):
         self.assertEqual(backup.read_bytes(), self.original_text)
         self.assertEqual(read_cases(self.source)[0]["expected"], [{"cells": ANSWER, "score": None}])
 
+    def test_migrates_dropped_o_cases_with_backup(self):
+        old_o = {**CASE, "id": "old-O", "piece": "O"}
+        rows = [CASE, old_o]
+        self.source.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        draft = AnswerStore(self.path)
+        draft.answer("wall-T", ANSWER)
+        draft.answer("old-O", None)
+        previous = draft.output.read_bytes()
+        self.source.write_text(json.dumps(CASE) + "\n", encoding="utf-8")
+        resumed = AnswerStore(self.path)
+        self.assertEqual(resumed.state()["cases"][0]["expected"], [{"cells": ANSWER, "score": None}])
+        self.assertEqual(len(resumed.state()["cases"]), 1)
+        backups = list(self.path.glob("cases.edited.jsonl.bak.*"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_bytes(), previous)
+
     def test_rejects_stale_edited_source(self):
         self.store.answer("wall-T", ANSWER)
         self.source.write_text(self.original_text.decode().replace('"wall": "left"', '"wall": "right"'), encoding="utf-8")

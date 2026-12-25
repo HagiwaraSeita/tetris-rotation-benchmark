@@ -14,14 +14,17 @@ DATASET_PATH = "datasets/02-walls/cases.jsonl"
 
 
 def cases():
-    """Enumerate each piece, orientation and input on both walls.
+    """Enumerate each non-O piece, orientation and input on both walls.
 
     The occupied cells (not the padded rotation matrix) touch the wall.
     Vertical space is deliberately generous so floor and ceiling kicks do
-    not determine the result on these otherwise empty boards.
+    not determine the result on these otherwise empty boards. The O piece
+    is omitted from manual labeling because its occupied cells do not rotate.
     """
     for side in SIDES:
         for piece, grid in SPAWN.items():
+            if piece == "O":
+                continue
             for orientation, layout in enumerate(states(grid)):
                 local = [
                     (x, y)

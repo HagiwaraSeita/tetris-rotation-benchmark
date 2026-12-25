@@ -128,9 +128,36 @@ class AnswerStore:
         self.output = self.dataset_dir / "cases.edited.jsonl"
         self.original = read_cases(self.source)
         self.rows = read_cases(self.output) if self.output.exists() else copy.deepcopy(self.original)
+        if self.output.exists():
+            self._migrate_removed_o_cases()
         self._validate_edited_copy()
         self.index = {case["id"]: i for i, case in enumerate(self.original)}
         self.lock = threading.Lock()
+
+    def _migrate_removed_o_cases(self):
+        """Retain an older draft when only O-mino cases were removed from its source.
+
+        The original draft is backed up before any write. All other incompatible
+        data changes are rejected by the normal validation step.
+        """
+        source_ids = {row["id"] for row in self.original}
+        extras = [row for row in self.rows if row["id"] not in source_ids]
+        if not extras or any(row.get("piece") != "O" for row in extras):
+            return
+        retained = [row for row in self.rows if row["id"] in source_ids]
+        if len(retained) != len(self.original):
+            return
+        for source, edited in zip(self.original, retained):
+            if immutable_case(source) != immutable_case(edited):
+                return
+            expected = source.get("expected", [])
+            if edited.get("expected", [])[:len(expected)] != expected:
+                return
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        backup = self.output.with_name(f"{self.output.name}.bak.{stamp}")
+        shutil.copy2(self.output, backup)
+        atomic_write(self.output, retained)
+        self.rows = retained
 
     def _validate_edited_copy(self):
         if len(self.original) != len(self.rows):
